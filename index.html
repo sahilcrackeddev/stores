@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>S'mores Café</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --linen:#EDE0CC;--greige:#C8A882;--oak:#A0522D;
+  --sage:#5E6B47;--charcoal:#1E1E14;--cream:#F7F0E4;
+  --text:#2A1F0E;--muted:#8A7760;--border:rgba(160,82,45,.13);
+  --red:#c0392b;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* DOODLE */
+.doodle-bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05}
+
+/* MODE BAR */
+.mode-bar{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.4rem;background:var(--charcoal);}
+.mode-logo{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--cream);letter-spacing:-.02em}
+.mode-logo span{color:var(--oak)}
+.mode-toggle{display:flex;gap:.25rem;background:rgba(255,255,255,.08);border-radius:2rem;padding:.2rem}
+.mode-btn{padding:.3rem .9rem;border-radius:2rem;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;border:none;cursor:pointer;transition:all .2s;background:transparent;color:rgba(237,224,204,.45)}
+.mode-btn.active{background:var(--oak);color:var(--cream)}
+
+/* SEARCH */
+.search-wrap{padding:.75rem 1.4rem;background:var(--cream);position:sticky;top:2.75rem;z-index:99}
+.search-rel{position:relative}
+.search-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:.85rem;pointer-events:none}
+.search-input{width:100%;padding:.65rem 1rem .65rem 2.4rem;border-radius:2rem;border:1.5px solid var(--border);background:var(--linen);font-size:.84rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border .2s}
+.search-input:focus{border-color:var(--oak)}
+
+/* CATEGORY TABS */
+.sticky-cats{position:sticky;top:6.1rem;z-index:98;background:var(--cream);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;display:flex;padding:0 .8rem}
+.sticky-cats::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;padding:.65rem 1rem;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .2s;white-space:nowrap}
+.cat-pill.active{color:var(--oak);border-bottom-color:var(--oak)}
+
+/* HERO */
+.c-hero{position:relative;padding:5rem 1.4rem 1.6rem;background:radial-gradient(ellipse 120% 80% at 50% 0%,rgba(160,82,45,.08) 0%,transparent 60%),var(--cream);text-align:center;overflow:hidden}
+.c-hero-eyebrow{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--oak);font-weight:600;margin-bottom:.8rem;display:flex;align-items:center;justify-content:center;gap:.6rem}
+.c-hero-eyebrow::before,.c-hero-eyebrow::after{content:'';width:1.8rem;height:1px;background:var(--greige)}
+.c-hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,8vw,4.5rem);font-weight:900;color:var(--charcoal);line-height:.95;letter-spacing:-.03em;margin-bottom:.35rem}
+.c-hero-title em{color:var(--oak);font-style:italic}
+.c-hero-sub{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:var(--muted);font-weight:300;margin-bottom:1.4rem}
+.img-strip{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding:.2rem 0 .6rem;margin:0 -1.4rem;padding-left:1.4rem}
+.img-strip::-webkit-scrollbar{display:none}
+.strip-card{flex-shrink:0;width:110px;height:72px;border-radius:.55rem;overflow:hidden;background:var(--linen)}
+.strip-card img{width:100%;height:100%;object-fit:cover;filter:sepia(12%) saturate(90%) brightness(.93)}
+
+/* SECTION HEADING */
+.sec-head{padding:1.2rem 1.4rem .5rem;display:flex;align-items:baseline;gap:.4rem}
+.sec-head h3{font-family:'Playfair Display',serif;font-size:1.08rem;font-weight:700;color:var(--charcoal)}
+.sec-head span{font-size:.72rem;color:var(--muted)}
+.sec-subhead{padding:.1rem 1.4rem .4rem;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oak);font-weight:600}
+
+/* PRODUCT LIST */
+.product-list{padding:0 1.4rem}
+.p-item{display:flex;align-items:flex-start;gap:.9rem;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.p-item:last-child{border-bottom:none}
+.veg-dot{width:.85rem;height:.85rem;border-radius:2px;border:1.5px solid #1a7a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.2rem}
+.veg-dot::after{content:'';width:.32rem;height:.32rem;background:#1a7a1a;border-radius:50%}
+.noveg-dot{width:.85rem;height:.85rem;border-radius:2px;border:1.5px solid var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.2rem}
+.noveg-dot::after{content:'';width:.32rem;height:.32rem;background:var(--red);border-radius:50%}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:.9rem;font-weight:600;color:var(--charcoal);margin-bottom:.12rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.best-badge{font-size:.58rem;background:var(--oak);color:var(--cream);padding:.1rem .4rem;border-radius:2rem;font-weight:600;white-space:nowrap}
+.p-desc{font-size:.85rem;color:var(--muted);line-height:1.4;font-family:'Cormorant Garamond',serif;font-style:italic}
+.p-price{font-size:.85rem;font-weight:600;color:var(--text);margin-top:.18rem}
+.p-img-wrap{position:relative;flex-shrink:0}
+.p-img-placeholder{width:86px;height:70px;border-radius:.65rem;background:linear-gradient(135deg,var(--linen),var(--greige));display:flex;align-items:center;justify-content:center;font-size:1.9rem}
+.add-pill{position:absolute;bottom:-.45rem;left:50%;transform:translateX(-50%);background:var(--cream);color:var(--oak);border:1.5px solid var(--oak);border-radius:2rem;padding:.18rem .75rem;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .18s;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.add-pill:hover{background:var(--oak);color:var(--cream)}
+.add-pill-sub{display:block;font-size:.52rem;letter-spacing:.06em;font-weight:400;opacity:.75;text-align:center}
+
+/* CART BAR */
+.cart-bar{position:fixed;bottom:0;left:0;right:0;z-index:150;background:var(--charcoal);padding:.85rem 1.4rem;display:flex;align-items:center;justify-content:space-between;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 -4px 24px rgba(0,0,0,.15)}
+.cart-bar.visible{transform:translateY(0)}
+.cart-bar-left{display:flex;align-items:center;gap:.75rem}
+.cart-count-badge{background:var(--oak);color:var(--cream);width:1.5rem;height:1.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.cart-bar-label{color:var(--cream);font-size:.8rem;font-weight:500}
+.cart-bar-total{color:var(--greige);font-size:.78rem}
+.cart-bar-btn{background:var(--oak);color:var(--cream);border:none;border-radius:2rem;padding:.5rem 1.2rem;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.cart-bar-btn:hover{background:var(--sage)}
+
+/* OVERLAYS & SHEETS */
+.sheet-overlay{position:fixed;inset:0;z-index:300;background:rgba(30,30,20,.48);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-overlay.open{opacity:1;pointer-events:auto}
+.bottom-sheet{position:fixed;bottom:0;left:0;right:0;z-index:301;background:var(--cream);border-radius:1.2rem 1.2rem 0 0;padding:1.2rem 1.4rem 2.2rem;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-height:92vh;overflow-y:auto}
+.bottom-sheet.open{transform:translateY(0)}
+.sheet-pill{width:2.2rem;height:.26rem;background:var(--greige);border-radius:2rem;margin:0 auto .85rem}
+.sheet-prod-row{display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.sheet-prod-emoji{font-size:2rem}
+.sheet-prod-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--charcoal)}
+.sheet-prod-base{font-size:.8rem;color:var(--muted);margin-top:.1rem}
+.sheet-sec{margin-bottom:1.2rem}
+.sheet-sec-title{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--oak);font-weight:600;margin-bottom:.6rem}
+.chip-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{padding:.4rem .85rem;border-radius:2rem;border:1.5px solid var(--border);background:transparent;font-size:.78rem;font-weight:500;color:var(--text);cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.chip.active{background:var(--charcoal);color:var(--cream);border-color:var(--charcoal)}
+.chip.toggle-chip.active{background:var(--oak);border-color:var(--oak);color:var(--cream)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.opt-card{padding:.75rem .7rem;border-radius:.75rem;border:1.5px solid var(--border);background:var(--linen);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:.5rem}
+.opt-card.active{border-color:var(--oak);background:rgba(160,82,45,.07)}
+.opt-icon{font-size:1.2rem}
+.opt-label{font-size:.8rem;font-weight:500;color:var(--text)}
+.opt-note{font-size:.66rem;color:var(--muted)}
+.sheet-add-btn{width:100%;background:var(--oak);color:var(--cream);border:none;border-radius:2rem;padding:.95rem;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s;margin-top:.4rem}
+.sheet-add-btn:hover{background:var(--charcoal)}
+.section-note{font-size:.72rem;color:var(--muted);margin-bottom:.5rem;font-style:italic}
+
+/* CART SHEET */
+.cart-line{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.cart-line:last-child{border-bottom:none}
+.cart-line-info{flex:1}
+.cart-line-name{font-size:.86rem;font-weight:500;color:var(--charcoal)}
+.cart-line-mod{font-size:.72rem;color:var(--muted);font-style:italic;margin-top:.1rem}
+.qty-ctrl{display:flex;align-items:center;gap:.4rem;margin-top:.1rem}
+.qty-btn{width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--oak);font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.qty-btn:hover{background:var(--oak);color:var(--cream);border-color:var(--oak)}
+.qty-num{font-weight:600;font-size:.82rem;min-width:.9rem;text-align:center}
+.cart-line-price{font-weight:600;font-size:.85rem;color:var(--oak);min-width:3rem;text-align:right;padding-top:.1rem}
+.cart-sheet-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--charcoal);margin-bottom:1rem}
+.sum-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);padding:.28rem 0}
+.sum-row.total{font-size:.98rem;font-weight:700;color:var(--charcoal);padding-top:.55rem;margin-top:.3rem;border-top:1px solid var(--border)}
+.pay-label{font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:var(--oak);font-weight:600;margin:.9rem 0 .5rem}
+.pay-methods{display:flex;gap:.55rem;margin-bottom:.8rem}
+.pay-opt{flex:1;padding:.65rem .5rem;border-radius:.65rem;border:1.5px solid var(--border);background:var(--linen);font-size:.78rem;font-weight:500;text-align:center;cursor:pointer;transition:all .18s;color:var(--text)}
+.pay-opt.active{border-color:var(--oak);background:rgba(160,82,45,.07);color:var(--oak)}
+.checkout-btn{width:100%;background:var(--charcoal);color:var(--cream);border:none;border-radius:2rem;padding:.95rem;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s;margin-top:.4rem}
+.checkout-btn:hover{background:var(--oak)}
+.empty-cart{text-align:center;padding:2.5rem 1rem;color:var(--muted);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
+
+/* ═══ BARISTA VIEW ═══ */
+#baristaView{background:var(--charcoal);min-height:100vh;padding-top:2.75rem;padding-bottom:1rem}
+.b-header{padding:1rem 1.4rem .7rem;border-bottom:1px solid rgba(200,168,130,.1)}
+.b-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem}
+.b-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--cream)}
+.b-date{font-size:.68rem;color:var(--muted)}
+.b-stats{display:flex;gap:.7rem}
+.b-stat{background:rgba(237,224,204,.05);border-radius:.55rem;padding:.45rem .8rem;text-align:center;border:1px solid rgba(200,168,130,.1);flex:1}
+.b-stat-num{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--greige)}
+.b-stat-lbl{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.b-search{padding:.6rem 1.4rem;position:sticky;top:2.75rem;z-index:99;background:var(--charcoal)}
+.b-search-input{width:100%;padding:.6rem 1rem .6rem 2.3rem;border-radius:2rem;border:1px solid rgba(200,168,130,.2);background:rgba(237,224,204,.06);font-size:.82rem;color:var(--cream);font-family:'DM Sans',sans-serif;outline:none}
+.b-search-input::placeholder{color:var(--muted)}
+.b-search-icon{position:absolute;left:2.2rem;top:50%;transform:translateY(-50%);font-size:.8rem;pointer-events:none}
+.b-search-rel{position:relative}
+.b-cats{display:flex;overflow-x:auto;scrollbar-width:none;gap:0;padding:0 .8rem;border-bottom:1px solid rgba(200,168,130,.1);position:sticky;top:6rem;z-index:98;background:var(--charcoal)}
+.b-cats::-webkit-scrollbar{display:none}
+.b-cat-pill{flex-shrink:0;padding:.55rem .9rem;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;border:none;background:transparent;color:rgba(200,168,130,.45);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.b-cat-pill.active{color:var(--greige);border-bottom-color:var(--greige)}
+.b-menu-section{padding:.8rem 1.4rem}
+.b-section-title{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--greige);font-weight:600;margin-bottom:.55rem;display:flex;align-items:center;gap:.5rem}
+.b-section-title::after{content:'';flex:1;height:1px;background:rgba(200,168,130,.12)}
+.b-subsection{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(200,168,130,.5);margin:.6rem 0 .4rem;padding-left:.1rem}
+.b-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-bottom:.5rem}
+.b-item{background:rgba(237,224,204,.05);border-radius:.65rem;padding:.6rem .5rem;border:1px solid rgba(200,168,130,.1);cursor:pointer;transition:all .18s;text-align:center}
+.b-item:hover{background:rgba(160,82,45,.2);border-color:rgba(160,82,45,.4)}
+.b-item-emoji{font-size:1.3rem;display:block;margin-bottom:.25rem}
+.b-item-name{font-size:.68rem;font-weight:600;color:var(--cream);line-height:1.2}
+.b-item-price{font-size:.63rem;color:var(--greige);margin-top:.15rem}
+.b-order-panel{background:rgba(237,224,204,.04);border-top:1px solid rgba(200,168,130,.12);padding:.9rem 1.4rem;position:sticky;bottom:0}
+.b-order-title{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--greige);font-weight:600;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center}
+.b-clear-btn{color:var(--muted);font-size:.65rem;cursor:pointer;background:none;border:none;text-decoration:underline}
+.b-order-items{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.7rem;max-height:150px;overflow-y:auto}
+.b-order-row{display:flex;align-items:center;gap:.55rem;background:rgba(237,224,204,.06);border-radius:.45rem;padding:.38rem .55rem}
+.b-order-emoji{font-size:.95rem}
+.b-order-name{flex:1;font-size:.75rem;color:var(--cream);font-weight:500}
+.b-order-mod{font-size:.65rem;color:var(--muted);font-style:italic}
+.b-qty-ctrl{display:flex;align-items:center;gap:.28rem}
+.b-qty-btn{width:1.25rem;height:1.25rem;border-radius:50%;border:1px solid rgba(200,168,130,.22);background:transparent;color:var(--greige);font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.b-qty-btn:hover{background:var(--oak);border-color:var(--oak);color:var(--cream)}
+.b-qty-num{font-size:.72rem;font-weight:600;color:var(--cream);min-width:.85rem;text-align:center}
+.b-price-col{font-size:.72rem;font-weight:600;color:var(--oak);min-width:2.4rem;text-align:right}
+.b-total-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;border-top:1px solid rgba(200,168,130,.1);margin-bottom:.6rem}
+.b-total-label{font-size:.7rem;color:var(--muted)}
+.b-total-amt{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--cream)}
+.b-pay-row{display:flex;gap:.45rem;margin-bottom:.55rem}
+.b-pay-btn{flex:1;padding:.5rem;border-radius:.55rem;border:1px solid rgba(200,168,130,.18);background:transparent;color:var(--linen);font-size:.7rem;font-weight:600;cursor:pointer;transition:all .18s;text-align:center}
+.b-pay-btn.active,.b-pay-btn:hover{background:rgba(160,82,45,.3);border-color:var(--oak);color:var(--cream)}
+.b-bill-btn{width:100%;background:var(--oak);color:var(--cream);border:none;border-radius:2rem;padding:.75rem;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.b-bill-btn:hover{background:var(--sage)}
+
+/* BARISTA SHEET */
+.b-sheet{position:fixed;bottom:0;left:0;right:0;z-index:402;background:#272018;border-radius:1rem 1rem 0 0;padding:1.1rem 1.4rem 2rem;transform:translateY(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);max-height:88vh;overflow-y:auto}
+.b-sheet.open{transform:translateY(0)}
+.b-sheet-prod{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;padding-bottom:.9rem;border-bottom:1px solid rgba(200,168,130,.12)}
+.b-sheet-emoji{font-size:1.8rem}
+.b-sheet-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cream)}
+.b-sheet-price{font-size:.78rem;color:var(--muted)}
+.b-sheet-sec{margin-bottom:1rem}
+.b-sheet-sec-title{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--greige);font-weight:600;margin-bottom:.5rem}
+.b-chip-row{display:flex;flex-wrap:wrap;gap:.45rem}
+.b-chip{padding:.36rem .8rem;border-radius:2rem;border:1px solid rgba(200,168,130,.2);background:transparent;font-size:.74rem;font-weight:500;color:var(--linen);cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.b-chip.active{background:rgba(160,82,45,.45);border-color:var(--oak);color:var(--cream)}
+.b-chip.toggle.active{background:rgba(160,82,45,.45);border-color:var(--oak)}
+.b-opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.b-opt-card{padding:.6rem .55rem;border-radius:.6rem;border:1px solid rgba(200,168,130,.15);background:rgba(237,224,204,.04);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:.45rem}
+.b-opt-card.active{border-color:var(--oak);background:rgba(160,82,45,.18)}
+.b-opt-icon{font-size:1.05rem}
+.b-opt-label{font-size:.75rem;font-weight:500;color:var(--cream)}
+.b-sheet-add{width:100%;background:var(--oak);color:var(--cream);border:none;border-radius:2rem;padding:.75rem;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .2s;letter-spacing:.08em;text-transform:uppercase}
+.b-sheet-add:hover{background:var(--sage)}
+
+/* TICKET */
+.ticket-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:1rem}
+.ticket-overlay.open{display:flex}
+.ticket{background:#fff;border-radius:.5rem;width:100%;max-width:270px;font-family:'DM Sans',sans-serif;padding:1.1rem;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.t-logo{text-align:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--charcoal);margin-bottom:.2rem}
+.t-meta{text-align:center;font-size:.62rem;color:#999;margin-bottom:.7rem;border-bottom:1px dashed #ddd;padding-bottom:.7rem}
+.t-row{display:flex;justify-content:space-between;font-size:.72rem;padding:.18rem 0;color:#333}
+.t-row.mod{font-size:.64rem;color:#aaa;font-style:italic;padding-left:.5rem}
+.t-div{border:none;border-top:1px dashed #ddd;margin:.45rem 0}
+.t-total{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;color:var(--charcoal);padding:.25rem 0}
+.t-pay{font-size:.68rem;color:#aaa;text-align:center;margin-top:.4rem}
+.t-thanks{text-align:center;font-size:.68rem;color:var(--oak);margin-top:.6rem;font-style:italic}
+.t-close{width:100%;margin-top:.75rem;padding:.5rem;border-radius:2rem;background:var(--charcoal);color:#fff;border:none;font-size:.72rem;font-weight:600;cursor:pointer;letter-spacing:.08em;text-transform:uppercase}
+
+/* TOAST */
+.toast{position:fixed;bottom:4.5rem;left:50%;transform:translateX(-50%) translateY(16px);z-index:600;background:var(--charcoal);color:var(--cream);padding:.55rem 1.2rem;border-radius:2rem;font-size:.76rem;font-weight:500;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .35s ease both}
+</style>
+</head>
+<body>
+
+<svg class="doodle-bg" viewBox="0 0 800 1400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <g fill="none" stroke="#A0522D" stroke-width="1.8" stroke-linecap="round">
+    <rect x="18" y="55" width="52" height="62" rx="5"/>
+    <path d="M70 73 Q88 73 88 89 Q88 105 70 105"/>
+    <ellipse cx="44" cy="55" rx="26" ry="5.5"/>
+    <path d="M32 51 Q44 38 44 49 Q44 38 57 51"/>
+    <path d="M540 850 Q530 828 534 810 Q538 792 534 775"/>
+    <path d="M556 860 Q546 838 550 820 Q554 802 550 785"/>
+    <ellipse cx="195" cy="340" rx="17" ry="24" transform="rotate(-18 195 340)"/>
+    <path d="M184 318 Q195 340 184 362" stroke-width="1.3"/>
+    <ellipse cx="648" cy="170" rx="14" ry="20" transform="rotate(14 648 170)"/>
+    <path d="M638 153 Q648 170 638 187" stroke-width="1.3"/>
+    <path d="M50 1100 Q78 1065 105 1083 Q87 1118 50 1100Z"/>
+    <path d="M50 1100 L82 1076"/>
+    <path d="M68 1128 Q96 1093 123 1111 Q105 1146 68 1128Z"/>
+    <path d="M68 1128 L98 1104"/>
+    <path d="M700 200 Q720 195 725 210 Q720 225 700 220 Q705 210 700 200Z"/>
+    <line x1="712" y1="195" x2="712" y2="175"/>
+    <path d="M700 180 Q705 165 712 172 Q719 165 724 180"/>
+  </g>
+</svg>
+
+<div class="mode-bar">
+  <div class="mode-logo">S<span>'</span>mores</div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="modeCustomer" onclick="setMode('customer')">Customer</button>
+    <button class="mode-btn" id="modeBarista" onclick="setMode('barista')">Barista</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     CUSTOMER VIEW
+════════════════════════════════════ -->
+<div id="customerView">
+  <div class="c-hero fade-in">
+    <div class="c-hero-eyebrow">Craft Café · Dine-In</div>
+    <h1 class="c-hero-title">S<em>'</em>mores<br>Café</h1>
+    <p class="c-hero-sub">Craft coffee. Intentional warmth.</p>
+    <div class="img-strip">
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&auto=format&fit=crop" alt=""/></div>
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&auto=format&fit=crop" alt=""/></div>
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=300&auto=format&fit=crop" alt=""/></div>
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300&auto=format&fit=crop" alt=""/></div>
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=300&auto=format&fit=crop" alt=""/></div>
+      <div class="strip-card"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&auto=format&fit=crop" alt=""/></div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-rel">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="cSearch" placeholder="Search menu…" oninput="cFilterSearch(this.value)"/>
+    </div>
+  </div>
+
+  <div class="sticky-cats" id="cCatBar">
+    <button class="cat-pill active" onclick="cFilterCat(this,'all')">All</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'hot-coffee')">Hot Coffee</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'cold-coffee')">Cold Coffee</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'power-sips')">Power Sips</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'non-coffee')">Non-Coffee</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'shakes')">Shake Lab</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'spirit-free')">Spirit Free</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'crust-crumb')">Crust & Crumb</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'sandwiches')">Sandwiches</button>
+    <button class="cat-pill" onclick="cFilterCat(this,'sweets')">Simply Sweet</button>
+  </div>
+
+  <div id="cMenuContainer"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     BARISTA VIEW
+════════════════════════════════════ -->
+<div id="baristaView" style="display:none">
+  <div class="b-header">
+    <div class="b-header-top">
+      <div class="b-title">Barista Terminal</div>
+      <div class="b-date" id="bDate"></div>
+    </div>
+    <div class="b-stats">
+      <div class="b-stat"><div class="b-stat-num" id="bOrderCount">0</div><div class="b-stat-lbl">Orders</div></div>
+      <div class="b-stat"><div class="b-stat-num" id="bRevenue">₹0</div><div class="b-stat-lbl">Revenue</div></div>
+      <div class="b-stat"><div class="b-stat-num" id="bItemCount">0</div><div class="b-stat-lbl">Items</div></div>
+    </div>
+  </div>
+  <div class="b-search">
+    <div class="b-search-rel">
+      <span class="b-search-icon">🔍</span>
+      <input class="b-search-input" id="bSearch" placeholder="Quick search…" oninput="bFilterSearch(this.value)"/>
+    </div>
+  </div>
+  <div class="b-cats" id="bCatBar">
+    <button class="b-cat-pill active" onclick="bFilterCat(this,'all')">All</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'hot-coffee')">Hot Coffee</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'cold-coffee')">Cold Coffee</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'power-sips')">Power Sips</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'non-coffee')">Non-Coffee</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'shakes')">Shakes</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'spirit-free')">Spirit Free</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'crust-crumb')">Crust & Crumb</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'sandwiches')">Sandwiches</button>
+    <button class="b-cat-pill" onclick="bFilterCat(this,'sweets')">Sweets</button>
+  </div>
+  <div id="bMenuContainer"></div>
+  <div class="b-order-panel">
+    <div class="b-order-title">
+      <span>Current Order</span>
+      <button class="b-clear-btn" onclick="bClear()">Clear all</button>
+    </div>
+    <div class="b-order-items" id="bOrderItems">
+      <div style="text-align:center;padding:.8rem;color:var(--muted);font-size:.74rem;font-style:italic">Tap items to add</div>
+    </div>
+    <div class="b-total-row">
+      <span class="b-total-label">Total incl. GST</span>
+      <span class="b-total-amt" id="bTotalAmt">₹0</span>
+    </div>
+    <div class="b-pay-row">
+      <button class="b-pay-btn" id="bPayUPI" onclick="bSelectPay(this,'UPI')">💳 UPI</button>
+      <button class="b-pay-btn" id="bPayCash" onclick="bSelectPay(this,'Cash')">💵 Cash</button>
+    </div>
+    <button class="b-bill-btn" onclick="bCheckout()">Print & Bill →</button>
+  </div>
+</div>
+
+<!-- CUSTOMER ITEM SHEET -->
+<div class="sheet-overlay" id="cOverlay" onclick="closeAllSheets()"></div>
+<div class="bottom-sheet" id="cItemSheet">
+  <div class="sheet-pill"></div>
+  <div class="sheet-prod-row">
+    <span class="sheet-prod-emoji" id="csEmoji">☕</span>
+    <div>
+      <div class="sheet-prod-name" id="csName">—</div>
+      <div class="sheet-prod-base" id="csBase">—</div>
+    </div>
+  </div>
+  <div id="csOptions"></div>
+  <button class="sheet-add-btn" onclick="csConfirmAdd()">Add to Order — ₹<span id="csBtnPrice">0</span></button>
+</div>
+
+<!-- CUSTOMER CART SHEET -->
+<div class="bottom-sheet" id="cCartSheet">
+  <div class="sheet-pill"></div>
+  <div class="cart-sheet-title">Your Order</div>
+  <div id="cCartItems"></div>
+  <div id="cCartSummary" style="display:none">
+    <div class="sum-row"><span>Subtotal</span><span id="cSubtotal">₹0</span></div>
+    <div class="sum-row"><span>GST (5%)</span><span id="cGST">₹0</span></div>
+    <div class="sum-row total"><span>Total</span><span id="cTotal">₹0</span></div>
+    <div class="pay-label">Payment</div>
+    <div class="pay-methods">
+      <div class="pay-opt" onclick="cSelectPay(this,'UPI')">💳 UPI</div>
+      <div class="pay-opt" onclick="cSelectPay(this,'Cash')">💵 Cash</div>
+    </div>
+    <button class="checkout-btn" onclick="cCheckout()">Place Order →</button>
+  </div>
+</div>
+
+<!-- CART BAR -->
+<div class="cart-bar" id="cartBar" onclick="openCartSheet()">
+  <div class="cart-bar-left">
+    <div class="cart-count-badge" id="cartCountBadge">0</div>
+    <div>
+      <div class="cart-bar-label">View Order</div>
+      <div class="cart-bar-total" id="cartBarTotal">₹0</div>
+    </div>
+  </div>
+  <button class="cart-bar-btn">Checkout →</button>
+</div>
+
+<!-- BARISTA ITEM SHEET -->
+<div class="sheet-overlay" id="bOverlay" onclick="closeBSheets()"></div>
+<div class="b-sheet" id="bItemSheet">
+  <div class="sheet-pill" style="background:var(--greige)"></div>
+  <div class="b-sheet-prod">
+    <span class="b-sheet-emoji" id="bsEmoji">☕</span>
+    <div>
+      <div class="b-sheet-name" id="bsName">—</div>
+      <div class="b-sheet-price" id="bsBase">—</div>
+    </div>
+  </div>
+  <div id="bsOptions"></div>
+  <button class="b-sheet-add" onclick="bsConfirmAdd()">Add — ₹<span id="bsBtnPrice">0</span></button>
+</div>
+
+<!-- TICKET -->
+<div class="ticket-overlay" id="ticketOverlay">
+  <div class="ticket">
+    <div class="t-logo">S'mores</div>
+    <div class="t-meta" id="tMeta">Order</div>
+    <div id="tLines"></div>
+    <hr class="t-div"/>
+    <div class="t-total"><span>Total</span><span id="tTotal">₹0</span></div>
+    <div class="t-pay" id="tPayMethod"></div>
+    <div class="t-thanks">Thank you, come again ☕</div>
+    <button class="t-close" onclick="closeTicket()">Done ✓</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   MENU DATA
+══════════════════════════════════════════ */
+const MENU = [
+  // HOT COFFEE — milk customisable + add-on syrup
+  {id:1,  name:"Espresso",          cat:"hot-coffee",  emoji:"☕", price:120, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Hot"},
+  {id:2,  name:"Americano",         cat:"hot-coffee",  emoji:"☕", price:130, veg:true,  shots:true,  milk:false, syrup:true,  subcat:"Hot"},
+  {id:3,  name:"Latte",             cat:"hot-coffee",  emoji:"☕", price:160, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Hot", best:true},
+  {id:4,  name:"Cappuccino",        cat:"hot-coffee",  emoji:"☕", price:160, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Hot", best:true},
+  {id:5,  name:"Mocha",             cat:"hot-coffee",  emoji:"☕", price:170, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Hot"},
+  {id:6,  name:"Spanish Latte",     cat:"hot-coffee",  emoji:"☕", price:180, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Hot"},
+  // COLD COFFEE — milk + syrup for latte-based
+  {id:7,  name:"Cold Coffee",       cat:"cold-coffee", emoji:"🧊", price:160, veg:true,  shots:false, milk:true,  syrup:true,  subcat:"Cold"},
+  {id:8,  name:"Iced Americano",    cat:"cold-coffee", emoji:"🧊", price:140, veg:true,  shots:true,  milk:false, syrup:true,  subcat:"Cold"},
+  {id:9,  name:"Iced Latte",        cat:"cold-coffee", emoji:"🧊", price:170, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Cold", best:true},
+  {id:10, name:"Iced Mocha",        cat:"cold-coffee", emoji:"🧊", price:180, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Cold"},
+  {id:11, name:"Iced Spanish Latte",cat:"cold-coffee", emoji:"🧊", price:190, veg:true,  shots:true,  milk:true,  syrup:true,  subcat:"Cold"},
+  {id:12, name:"Affogato",          cat:"cold-coffee", emoji:"🍨", price:180, veg:true,  shots:false, milk:false, syrup:false, subcat:"Cold"},
+  // POWER SIPS
+  {id:13, name:"Espresso Protein Shake",   cat:"power-sips", emoji:"💪", price:220, veg:true,  shots:false, milk:false, syrup:false},
+  {id:14, name:"Chocolate Protein Shake",  cat:"power-sips", emoji:"💪", price:220, veg:true,  shots:false, milk:false, syrup:false},
+  {id:15, name:"Banana Protein Shake",     cat:"power-sips", emoji:"💪", price:220, veg:true,  shots:false, milk:false, syrup:false},
+  // NON-COFFEE HOT — Black Tea gets milk
+  {id:16, name:"Black Tea",         cat:"non-coffee",  emoji:"🍵", price:80,  veg:true,  shots:false, milk:true,  syrup:false, subcat:"Hot", best:true},
+  {id:17, name:"Green Tea",         cat:"non-coffee",  emoji:"🍵", price:90,  veg:true,  shots:false, milk:false, syrup:false, subcat:"Hot"},
+  {id:18, name:"Masala Tea",        cat:"non-coffee",  emoji:"🍵", price:90,  veg:true,  shots:false, milk:false, syrup:false, subcat:"Hot"},
+  // NON-COFFEE COLD — iced tea add-on: lemon or peach
+  {id:19, name:"Black Iced Tea",    cat:"non-coffee",  emoji:"🧊", price:130, veg:true,  shots:false, milk:true,  syrup:false, iceAddon:true, subcat:"Cold", best:true},
+  // SHAKE LAB / FROSTS
+  {id:20, name:"Chocolate Frost",   cat:"shakes",      emoji:"🍫", price:180, veg:true},
+  {id:21, name:"Oreo Frost",        cat:"shakes",      emoji:"🖤", price:190, veg:true},
+  {id:22, name:"Banana Frost",      cat:"shakes",      emoji:"🍌", price:170, veg:true},
+  {id:23, name:"Mango Frost",       cat:"shakes",      emoji:"🥭", price:180, veg:true, best:true},
+  {id:24, name:"Strawberry Frost",  cat:"shakes",      emoji:"🍓", price:180, veg:true},
+  // SPIRIT FREE
+  {id:25, name:"Sapphire",          cat:"spirit-free", emoji:"💙", price:200, veg:true,  desc:"Blue Curaçao"},
+  {id:26, name:"Ruby",              cat:"spirit-free", emoji:"❤️",  price:200, veg:true,  desc:"Cranberry"},
+  {id:27, name:"Emerald",           cat:"spirit-free", emoji:"💚", price:200, veg:true,  desc:"Green Apple"},
+  {id:28, name:"Jade",              cat:"spirit-free", emoji:"🌿", price:200, veg:true,  desc:"Mint Mojito"},
+  // CRUST & CRUMB
+  {id:29, name:"French Fries",      cat:"crust-crumb", emoji:"🍟", price:120, veg:true,  fryFlavour:true},
+  {id:30, name:"Corn Cheese Balls", cat:"crust-crumb", emoji:"🌽", price:150, veg:true},
+  {id:31, name:"Green Bites",       cat:"crust-crumb", emoji:"🌿", price:140, veg:true},
+  {id:32, name:"Bun Maska",         cat:"crust-crumb", emoji:"🍞", price:80,  veg:true},
+  {id:33, name:"Veg Puff",          cat:"crust-crumb", emoji:"🥐", price:80,  veg:true},
+  {id:34, name:"Chicken Nuggets",   cat:"crust-crumb", emoji:"🍗", price:200, veg:false, best:true},
+  {id:35, name:"Chicken Wings",     cat:"crust-crumb", emoji:"🍗", price:230, veg:false},
+  {id:36, name:"Chicken Puff",      cat:"crust-crumb", emoji:"🥐", price:130, veg:false},
+  {id:37, name:"Flaky Pastry",      cat:"crust-crumb", emoji:"🥐", price:110, veg:true},
+  // SANDWICHES — bread+mayo options for all; some are non-veg
+  {id:38, name:"Chutney Sandwich",   cat:"sandwiches", emoji:"🥪", price:120, veg:true,  breadMayo:true},
+  {id:39, name:"Cheese Sandwich",    cat:"sandwiches", emoji:"🥪", price:130, veg:true,  breadMayo:true},
+  {id:40, name:"Chocolate Sandwich", cat:"sandwiches", emoji:"🥪", price:130, veg:true,  breadMayo:true},
+  {id:41, name:"Coleslaw Sandwich",  cat:"sandwiches", emoji:"🥪", price:140, veg:true,  breadMayo:true, best:true},
+  {id:42, name:"Egg Sandwich",       cat:"sandwiches", emoji:"🥪", price:150, veg:false, breadMayo:true},
+  {id:43, name:"Chicken Sandwich",   cat:"sandwiches", emoji:"🥪", price:180, veg:false, breadMayo:true, best:true},
+  // SIMPLY SWEET
+  {id:44, name:"S'mores",              cat:"sweets", emoji:"🔥", price:160, veg:true, best:true},
+  {id:45, name:"Butter Cookies",       cat:"sweets", emoji:"🍪", price:80,  veg:true},
+  {id:46, name:"Chocochip Cookies",    cat:"sweets", emoji:"🍪", price:90,  veg:true},
+  {id:47, name:"Classic Cheesecake",   cat:"sweets", emoji:"🍰", price:180, veg:true, best:true},
+  {id:48, name:"Blueberry Cheesecake", cat:"sweets", emoji:"🫐", price:190, veg:true},
+  {id:49, name:"Tiramisu",             cat:"sweets", emoji:"🍮", price:200, veg:true},
+  {id:50, name:"Brownie",              cat:"sweets", emoji:"🍫", price:140, veg:true},
+  {id:51, name:"Vanilla Muffin",       cat:"sweets", emoji:"🧁", price:100, veg:true},
+  {id:52, name:"Chocolate Muffin",     cat:"sweets", emoji:"🧁", price:100, veg:true},
+  {id:53, name:"Donut",                cat:"sweets", emoji:"🍩", price:110, veg:true},
+];
+
+const CAT_META = {
+  'hot-coffee':  {label:'Coffee',        sub:'Hot Coffee'},
+  'cold-coffee': {label:'Coffee',        sub:'Cold Coffee'},
+  'power-sips':  {label:'Power Sips',    sub:null},
+  'non-coffee':  {label:'Non-Coffee',    sub:null},
+  'shakes':      {label:'Shake Lab / Frosts', sub:null},
+  'spirit-free': {label:'Spirit Free',   sub:null},
+  'crust-crumb': {label:'Crust & Crumb', sub:null},
+  'sandwiches':  {label:'Between Breads',sub:null},
+  'sweets':      {label:'Simply Sweet',  sub:null},
+};
+const SYRUP_OPTS = ['Vanilla','Hazelnut','Caramel'];
+const ICE_ADDON  = ['Lemon','Peach'];
+const FRY_FLAVOURS = ['Salted','Peri Peri','Cheesy'];
+const MAYO_OPTS  = ['Regular Mayo','Tandoori Mayo'];
+const BREAD_OPTS = ['White','Brown'];
+
+/* ═══ STATE ═══ */
+let cCart=[], cPayment=null;
+let csItem=null, csState={};
+let bCart=[], bPayment=null;
+let bsItem=null, bsState={};
+let bOrderCount=0, bRevenue=0, bItemCount=0;
+
+/* ═══ HELPERS ═══ */
+function buildModLabel(item, state) {
+  const parts = [];
+  if(state.shots)    parts.push(state.shots+' Shot');
+  if(state.milk)     parts.push(state.milk);
+  if(state.syrup)    parts.push(state.syrup+' Syrup');
+  if(state.iceAddon) parts.push(state.iceAddon);
+  if(state.fryFlavour) parts.push(state.fryFlavour);
+  if(state.bread)    parts.push(state.bread+' Bread');
+  if(state.mayo)     parts.push(state.mayo);
+  return parts.length ? parts.join(' · ') : 'Standard';
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+
+/* ═══ CUSTOMER RENDER ═══ */
+function cRender(items){
+  const c=document.getElementById('cMenuContainer');
+  // group by cat preserving order
+  const catOrder=['hot-coffee','cold-coffee','power-sips','non-coffee','shakes','spirit-free','crust-crumb','sandwiches','sweets'];
+  const grouped={};
+  items.forEach(p=>{if(!grouped[p.cat])grouped[p.cat]=[];grouped[p.cat].push(p)});
+  c.innerHTML=catOrder.filter(cat=>grouped[cat]).map(cat=>{
+    const meta=CAT_META[cat];
+    return `
+    <div class="sec-head"><h3>${meta.label}</h3><span>(${grouped[cat].length})</span></div>
+    ${meta.sub?`<div class="sec-subhead">${meta.sub}</div>`:''}
+    <div class="product-list">
+      ${grouped[cat].map(p=>`
+        <div class="p-item fade-in">
+          <div class="${p.veg?'veg-dot':'noveg-dot'}" title="${p.veg?'Veg':'Non-Veg'}"></div>
+          <div class="p-info">
+            <div class="p-name">${p.name}${p.best?'<span class="best-badge">BESTSELLER</span>':''}
+            </div>
+            <div class="p-desc">${p.desc||''}</div>
+            <div class="p-price">₹${p.price}</div>
+          </div>
+          <div class="p-img-wrap">
+            <div class="p-img-placeholder">${p.emoji}</div>
+            <button class="add-pill" onclick="cOpenSheet(${p.id})">
+              ADD+<span class="add-pill-sub">CUSTOMISABLE</span>
+            </button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+function cFilterCat(btn,cat){
+  document.querySelectorAll('#cCatBar .cat-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  cRender(cat==='all'?MENU:MENU.filter(p=>p.cat===cat));
+}
+function cFilterSearch(q){
+  cRender(q.trim()===''?MENU:MENU.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())));
+}
+
+/* ═══ CUSTOMER ITEM SHEET ═══ */
+function cOpenSheet(id){
+  csItem=MENU.find(p=>p.id===id);
+  csState={shots:'Single',milk:'Whole Milk',syrup:null,iceAddon:null,fryFlavour:null,bread:'White',mayo:'Regular Mayo'};
+  document.getElementById('csEmoji').textContent=csItem.emoji;
+  document.getElementById('csName').textContent=csItem.name;
+  document.getElementById('csBase').textContent=`₹${csItem.price}`;
+  document.getElementById('csBtnPrice').textContent=csItem.price;
+  // build options HTML
+  let html='';
+  // shots
+  if(csItem.shots){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Espresso Shots</div><div class="chip-row" id="csShots">
+      <button class="chip active" onclick="csChip('shots',this,'Single')">Single Shot</button>
+      <button class="chip" onclick="csChip('shots',this,'Double')">Double Shot</button>
+    </div></div>`;
+  }
+  // milk
+  if(csItem.milk){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Milk</div><div class="opt-grid">
+      <div class="opt-card active" onclick="csCard('milk',this,'Whole Milk')"><span class="opt-icon">🥛</span><div><div class="opt-label">Whole Milk</div><div class="opt-note">Creamy & rich</div></div></div>
+      <div class="opt-card" onclick="csCard('milk',this,'No Milk')"><span class="opt-icon">☕</span><div><div class="opt-label">No Milk</div><div class="opt-note">Black / straight</div></div></div>
+    </div></div>`;
+  }
+  // syrup add-on
+  if(csItem.syrup){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Flavour Syrup <span style="font-size:.65rem;font-weight:400;color:var(--muted)">(Optional)</span></div>
+    <div class="section-note">Select one to add — tap again to remove</div>
+    <div class="chip-row" id="csSyrup">
+      ${SYRUP_OPTS.map(s=>`<button class="chip toggle-chip" onclick="csToggle('syrup',this,'${s}',this.parentElement)">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  // iced tea add-on
+  if(csItem.iceAddon){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Flavour <span style="font-size:.65rem;font-weight:400;color:var(--muted)">(Optional)</span></div>
+    <div class="chip-row" id="csIceAddon">
+      ${ICE_ADDON.map(s=>`<button class="chip toggle-chip" onclick="csToggle('iceAddon',this,'${s}',this.parentElement)">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  // fry flavour
+  if(csItem.fryFlavour){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Style</div><div class="chip-row" id="csFry">
+      ${FRY_FLAVOURS.map((s,i)=>`<button class="chip${i===0?' active':''}" onclick="csChip('fryFlavour',this,'${s}')">${s}</button>`).join('')}
+    </div></div>`;
+    if(FRY_FLAVOURS[0]) csState.fryFlavour=FRY_FLAVOURS[0];
+  }
+  // bread & mayo
+  if(csItem.breadMayo){
+    html+=`<div class="sheet-sec"><div class="sheet-sec-title">Bread</div><div class="chip-row" id="csBread">
+      ${BREAD_OPTS.map((s,i)=>`<button class="chip${i===0?' active':''}" onclick="csChip('bread',this,'${s}')">${s}</button>`).join('')}
+    </div></div>
+    <div class="sheet-sec"><div class="sheet-sec-title">Mayo</div><div class="chip-row" id="csMayo">
+      ${MAYO_OPTS.map((s,i)=>`<button class="chip${i===0?' active':''}" onclick="csChip('mayo',this,'${s}')">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  document.getElementById('csOptions').innerHTML=html;
+  document.getElementById('cOverlay').classList.add('open');
+  document.getElementById('cItemSheet').classList.add('open');
+}
+function csChip(key,el,val){
+  el.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); csState[key]=val;
+}
+function csCard(key,el,val){
+  el.closest('.opt-grid').querySelectorAll('.opt-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); csState[key]=val;
+}
+function csToggle(key,el,val,container){
+  const wasActive=el.classList.contains('active');
+  container.querySelectorAll('.toggle-chip').forEach(c=>c.classList.remove('active'));
+  if(!wasActive){el.classList.add('active');csState[key]=val;}
+  else{csState[key]=null;}
+}
+function csConfirmAdd(){
+  const mod=buildModLabel(csItem,csState);
+  const key=`${csItem.id}-${mod}`;
+  const ex=cCart.find(c=>c.key===key);
+  if(ex){ex.qty++;}else{cCart.push({key,id:csItem.id,name:csItem.name,emoji:csItem.emoji,price:csItem.price,mod,qty:1});}
+  closeAllSheets(); updateCartBar(); showToast(`${csItem.name} added ✓`);
+}
+function closeAllSheets(){
+  document.getElementById('cOverlay').classList.remove('open');
+  document.getElementById('cItemSheet').classList.remove('open');
+  document.getElementById('cCartSheet').classList.remove('open');
+}
+
+/* ═══ CART ═══ */
+function updateCartBar(){
+  const count=cCart.reduce((s,c)=>s+c.qty,0);
+  const total=cCart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cartCountBadge').textContent=count;
+  document.getElementById('cartBarTotal').textContent=`₹${total}`;
+  document.getElementById('cartBar').classList.toggle('visible',count>0);
+}
+function openCartSheet(){
+  renderCCart();
+  document.getElementById('cOverlay').classList.add('open');
+  document.getElementById('cCartSheet').classList.add('open');
+}
+function renderCCart(){
+  const el=document.getElementById('cCartItems');
+  const sum=document.getElementById('cCartSummary');
+  if(cCart.length===0){el.innerHTML='<div class="empty-cart">No items yet.<br>Browse the menu to add.</div>';sum.style.display='none';return;}
+  el.innerHTML=cCart.map(c=>`
+    <div class="cart-line">
+      <span style="font-size:1.4rem">${c.emoji}</span>
+      <div class="cart-line-info">
+        <div class="cart-line-name">${c.name}</div>
+        <div class="cart-line-mod">${c.mod}</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="cChangeQty('${c.key}',-1);renderCCart()">−</button>
+          <span class="qty-num">${c.qty}</span>
+          <button class="qty-btn" onclick="cChangeQty('${c.key}',1);renderCCart()">+</button>
+        </div>
+      </div>
+      <span class="cart-line-price">₹${c.price*c.qty}</span>
+    </div>`).join('');
+  const sub=cCart.reduce((s,c)=>s+c.price*c.qty,0);
+  const tax=Math.round(sub*.05);
+  document.getElementById('cSubtotal').textContent=`₹${sub}`;
+  document.getElementById('cGST').textContent=`₹${tax}`;
+  document.getElementById('cTotal').textContent=`₹${sub+tax}`;
+  sum.style.display='block';
+}
+function cChangeQty(key,d){
+  const c=cCart.find(x=>x.key===key);
+  if(!c)return;c.qty+=d;
+  if(c.qty<=0)cCart=cCart.filter(x=>x.key!==key);
+  updateCartBar();
+}
+function cSelectPay(el,val){
+  document.querySelectorAll('.pay-opt').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');cPayment=val;
+}
+function cCheckout(){
+  if(!cPayment){showToast('Select a payment method');return;}
+  showToast(`Order placed · ${cPayment} ✓`);
+  cCart=[];cPayment=null;updateCartBar();closeAllSheets();renderCCart();
+}
+
+/* ═══ BARISTA RENDER ═══ */
+function bRender(items){
+  const catOrder=['hot-coffee','cold-coffee','power-sips','non-coffee','shakes','spirit-free','crust-crumb','sandwiches','sweets'];
+  const grouped={};
+  items.forEach(p=>{if(!grouped[p.cat])grouped[p.cat]=[];grouped[p.cat].push(p)});
+  document.getElementById('bMenuContainer').innerHTML=catOrder.filter(cat=>grouped[cat]).map(cat=>`
+    <div class="b-menu-section">
+      <div class="b-section-title">${CAT_META[cat].label}</div>
+      <div class="b-grid">
+        ${grouped[cat].map(p=>`
+          <div class="b-item" onclick="bOpenSheet(${p.id})">
+            <span class="b-item-emoji">${p.emoji}</span>
+            <div class="b-item-name">${p.name}</div>
+            <div class="b-item-price">₹${p.price}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('bDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+}
+function bFilterCat(btn,cat){
+  document.querySelectorAll('#bCatBar .b-cat-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  bRender(cat==='all'?MENU:MENU.filter(p=>p.cat===cat));
+}
+function bFilterSearch(q){
+  bRender(q.trim()===''?MENU:MENU.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())));
+}
+
+/* ═══ BARISTA SHEET ═══ */
+function bOpenSheet(id){
+  bsItem=MENU.find(p=>p.id===id);
+  bsState={shots:'Single',milk:'Whole Milk',syrup:null,iceAddon:null,fryFlavour:FRY_FLAVOURS[0]||null,bread:'White',mayo:'Regular Mayo'};
+  document.getElementById('bsEmoji').textContent=bsItem.emoji;
+  document.getElementById('bsName').textContent=bsItem.name;
+  document.getElementById('bsBase').textContent=`₹${bsItem.price}`;
+  document.getElementById('bsBtnPrice').textContent=bsItem.price;
+  let html='';
+  if(bsItem.shots){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Shots</div><div class="b-chip-row" id="bsShots">
+      <button class="b-chip active" onclick="bsChip('shots',this,'Single')">Single</button>
+      <button class="b-chip" onclick="bsChip('shots',this,'Double')">Double</button>
+    </div></div>`;
+  }
+  if(bsItem.milk){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Milk</div><div class="b-opt-grid">
+      <div class="b-opt-card active" onclick="bsCard('milk',this,'Whole Milk')"><span class="b-opt-icon">🥛</span><span class="b-opt-label">Whole Milk</span></div>
+      <div class="b-opt-card" onclick="bsCard('milk',this,'No Milk')"><span class="b-opt-icon">☕</span><span class="b-opt-label">No Milk</span></div>
+    </div></div>`;
+  }
+  if(bsItem.syrup){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Syrup <span style="font-size:.6rem;opacity:.6">(Optional)</span></div><div class="b-chip-row" id="bsSyrup">
+      ${SYRUP_OPTS.map(s=>`<button class="b-chip toggle" onclick="bsToggle('syrup',this,'${s}',this.parentElement)">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  if(bsItem.iceAddon){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Flavour <span style="font-size:.6rem;opacity:.6">(Optional)</span></div><div class="b-chip-row" id="bsIce">
+      ${ICE_ADDON.map(s=>`<button class="b-chip toggle" onclick="bsToggle('iceAddon',this,'${s}',this.parentElement)">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  if(bsItem.fryFlavour){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Style</div><div class="b-chip-row" id="bsFry">
+      ${FRY_FLAVOURS.map((s,i)=>`<button class="b-chip${i===0?' active':''}" onclick="bsChip('fryFlavour',this,'${s}')">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  if(bsItem.breadMayo){
+    html+=`<div class="b-sheet-sec"><div class="b-sheet-sec-title">Bread</div><div class="b-chip-row" id="bsBread">
+      ${BREAD_OPTS.map((s,i)=>`<button class="b-chip${i===0?' active':''}" onclick="bsChip('bread',this,'${s}')">${s}</button>`).join('')}
+    </div></div>
+    <div class="b-sheet-sec"><div class="b-sheet-sec-title">Mayo</div><div class="b-chip-row" id="bsMayo">
+      ${MAYO_OPTS.map((s,i)=>`<button class="b-chip${i===0?' active':''}" onclick="bsChip('mayo',this,'${s}')">${s}</button>`).join('')}
+    </div></div>`;
+  }
+  document.getElementById('bsOptions').innerHTML=html;
+  document.getElementById('bOverlay').classList.add('open');
+  document.getElementById('bItemSheet').classList.add('open');
+}
+function bsChip(key,el,val){
+  el.closest('.b-chip-row').querySelectorAll('.b-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');bsState[key]=val;
+}
+function bsCard(key,el,val){
+  el.closest('.b-opt-grid').querySelectorAll('.b-opt-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');bsState[key]=val;
+}
+function bsToggle(key,el,val,container){
+  const was=el.classList.contains('active');
+  container.querySelectorAll('.toggle').forEach(c=>c.classList.remove('active'));
+  if(!was){el.classList.add('active');bsState[key]=val;}
+  else bsState[key]=null;
+}
+function bsConfirmAdd(){
+  const mod=buildModLabel(bsItem,bsState);
+  const key=`${bsItem.id}-${mod}`;
+  const ex=bCart.find(c=>c.key===key);
+  if(ex){ex.qty++;}else{bCart.push({key,id:bsItem.id,name:bsItem.name,emoji:bsItem.emoji,price:bsItem.price,mod,qty:1});}
+  closeBSheets();renderBOrder();
+}
+function closeBSheets(){
+  document.getElementById('bOverlay').classList.remove('open');
+  document.getElementById('bItemSheet').classList.remove('open');
+}
+function renderBOrder(){
+  const el=document.getElementById('bOrderItems');
+  if(bCart.length===0){el.innerHTML='<div style="text-align:center;padding:.7rem;color:var(--muted);font-size:.72rem;font-style:italic">Tap items to add</div>';document.getElementById('bTotalAmt').textContent='₹0';return;}
+  el.innerHTML=bCart.map(c=>`
+    <div class="b-order-row">
+      <span class="b-order-emoji">${c.emoji}</span>
+      <div style="flex:1"><div class="b-order-name">${c.name}</div><div class="b-order-mod">${c.mod}</div></div>
+      <div class="b-qty-ctrl">
+        <button class="b-qty-btn" onclick="bChangeQty('${c.key}',-1)">−</button>
+        <span class="b-qty-num">${c.qty}</span>
+        <button class="b-qty-btn" onclick="bChangeQty('${c.key}',1)">+</button>
+      </div>
+      <span class="b-price-col">₹${c.price*c.qty}</span>
+    </div>`).join('');
+  const total=bCart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('bTotalAmt').textContent=`₹${Math.round(total*1.05)}`;
+}
+function bChangeQty(key,d){
+  const c=bCart.find(x=>x.key===key);
+  if(!c)return;c.qty+=d;
+  if(c.qty<=0)bCart=bCart.filter(x=>x.key!==key);
+  renderBOrder();
+}
+function bClear(){bCart=[];renderBOrder();}
+function bSelectPay(el,val){
+  document.querySelectorAll('.b-pay-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');bPayment=val;
+}
+function bCheckout(){
+  if(bCart.length===0){showToast('No items in order');return;}
+  if(!bPayment){showToast('Select payment method');return;}
+  const sub=bCart.reduce((s,c)=>s+c.price*c.qty,0);
+  const tax=Math.round(sub*.05);
+  document.getElementById('tMeta').textContent=`Order #${String(++bOrderCount).padStart(3,'0')} · ${bPayment}`;
+  document.getElementById('tLines').innerHTML=bCart.map(c=>`
+    <div class="t-row"><span>${c.qty}× ${c.name}</span><span>₹${c.price*c.qty}</span></div>
+    <div class="t-row mod">${c.mod}</div>`).join('');
+  document.getElementById('tTotal').textContent=`₹${sub+tax}`;
+  document.getElementById('tPayMethod').textContent=`Paid via ${bPayment}`;
+  document.getElementById('ticketOverlay').classList.add('open');
+  bRevenue+=sub+tax;bItemCount+=bCart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('bOrderCount').textContent=bOrderCount;
+  document.getElementById('bRevenue').textContent=`₹${bRevenue}`;
+  document.getElementById('bItemCount').textContent=bItemCount;
+  bCart=[];bPayment=null;
+  document.querySelectorAll('.b-pay-btn').forEach(b=>b.classList.remove('active'));
+  renderBOrder();
+}
+function closeTicket(){document.getElementById('ticketOverlay').classList.remove('open');}
+
+/* ═══ MODE SWITCH ═══ */
+function setMode(mode){
+  document.getElementById('customerView').style.display=mode==='customer'?'block':'none';
+  document.getElementById('baristaView').style.display=mode==='barista'?'block':'none';
+  document.getElementById('modeCustomer').classList.toggle('active',mode==='customer');
+  document.getElementById('modeBarista').classList.toggle('active',mode==='barista');
+  if(mode==='barista')bRender(MENU);
+}
+
+/* ═══ INIT ═══ */
+cRender(MENU);
+</script>
+</body>
+</html>
